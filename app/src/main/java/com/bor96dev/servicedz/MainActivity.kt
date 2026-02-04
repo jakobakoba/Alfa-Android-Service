@@ -60,7 +60,6 @@ fun MainScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         TextField(
             value = number,
             onValueChange = {
@@ -103,18 +102,16 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button (
+        Button(
             onClick = {
                 val intent = Intent(context, NumberService::class.java)
                 context.stopService(intent)
                 isServiceRunning = false
             },
             enabled = isServiceRunning
-        ){
+        ) {
             Text("Остановить сервис")
         }
-
-
     }
 }
 
