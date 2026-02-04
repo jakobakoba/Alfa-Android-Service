@@ -11,11 +11,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat.startForeground
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class NumberService : Service() {
-    private val scope = CoroutineScope(Dispatchers.IO)
+    private val scope = CoroutineScope(Dispatchers.Main)
     private var counter = 0
     private val notificationManager by lazy {
         getSystemService(NotificationManager::class.java)
@@ -29,8 +30,8 @@ class NumberService : Service() {
         val notification = createNotification()
         startForeground(this, 1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
 
-        scope.launch{
-            while(true){
+        scope.launch {
+            while (true) {
                 delay(1000)
                 counter++
                 notificationManager.notify(1, createNotification())
@@ -39,28 +40,34 @@ class NumberService : Service() {
         return START_STICKY
     }
 
-    private fun createChannel(){
+    private fun createChannel() {
         val channel = NotificationChannel(
             "CHANNEL_ID",
             "NumberChannel",
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_LOW
         )
         notificationManager.createNotificationChannel(channel)
     }
 
-    private fun createNotification(): Notification{
-        return NotificationCompat.Builder (
+    private fun createNotification(): Notification {
+        return NotificationCompat.Builder(
             this,
             "CHANNEL_ID"
         )
             .setContentTitle("Счетчик")
-            .setContentText("Значени: $counter")
-            .setSilent(false)
-            .setSmallIcon(R.mipmap.ic_launcher_round)
+            .setContentText("Значение: $counter")
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setSmallIcon(R.drawable.ic_launcher_background)
             .build()
     }
 
     override fun onBind(p0: Intent?): IBinder? {
         TODO("Not yet implemented")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        scope.cancel()
     }
 }

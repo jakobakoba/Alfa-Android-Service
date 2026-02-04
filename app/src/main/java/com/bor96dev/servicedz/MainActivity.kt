@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
     var number by rememberSaveable { mutableStateOf("") }
+    var isServiceRunning by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -93,11 +94,27 @@ fun MainScreen(modifier: Modifier = Modifier) {
                     putExtra("NUMBER", number.toInt())
                 }
                 startForegroundService(context, intent)
+                isServiceRunning = true
             },
-            enabled = number.isNotEmpty()
+            enabled = number.isNotEmpty() && !isServiceRunning
         ) {
             Text("Запустить сервис")
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button (
+            onClick = {
+                val intent = Intent(context, NumberService::class.java)
+                context.stopService(intent)
+                isServiceRunning = false
+            },
+            enabled = isServiceRunning
+        ){
+            Text("Остановить сервис")
+        }
+
+
     }
 }
 
